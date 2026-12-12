@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokémon GO｜PvP 聯盟戰力圖鑑</title>
+<style>
+:root{--bg:#0b1020;--panel:#141c31;--panel2:#1b2741;--line:#2a3857;--text:#edf3ff;--muted:#9eacc8;--yellow:#ffd166;--cyan:#62d9e8;--pink:#ff7caa;--green:#70dfa8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1a2b50 0,transparent 34%),var(--bg);color:var(--text);font-family:Inter,"Noto Sans TC",system-ui,sans-serif}
+header{padding:34px max(20px,calc((100% - 1180px)/2)) 24px;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:.18em;font-weight:800}
+h1{font-size:clamp(27px,4vw,43px);margin:8px 0}.sub{color:var(--muted);max-width:800px;line-height:1.7}
+main{max-width:1180px;margin:26px auto;padding:0 18px 60px}
+.notice{border:1px solid #65562d;background:#332b18;color:#ffe5a2;padding:12px 15px;border-radius:12px;font-size:13px;line-height:1.65;margin-bottom:20px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:11px 17px;border-radius:12px;cursor:pointer;font-weight:800}.tab.active{background:var(--yellow);color:#201b0b;border-color:var(--yellow)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat{background:var(--panel);border:1px solid var(--line);padding:15px;border-radius:14px}.stat b{display:block;font-size:22px;color:var(--yellow)}.stat span{font-size:12px;color:var(--muted)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.toolbar input,.toolbar select{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px;min-width:180px;flex:1}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.8fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}.panel-head{padding:17px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.panel-head h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+.list{padding:8px}.pokemon{display:grid;grid-template-columns:42px 54px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:12px;border-bottom:1px solid #26334d;cursor:pointer}.pokemon:hover,.pokemon.selected{background:var(--panel2)}.poke-thumb{width:50px;height:50px;object-fit:contain;background:#0e1629;border:1px solid #2a3857;border-radius:12px;padding:3px}.detail-art{width:150px;height:150px;object-fit:contain;background:#0e1629;border:1px solid var(--line);border-radius:18px;padding:8px;float:right;margin:0 0 12px 14px}.rank{font-weight:900;color:var(--yellow);font-size:17px;text-align:center}.name{font-weight:800}.moves{font-size:12px;color:var(--muted);line-height:1.55;margin-top:4px}.score{font-size:12px;color:var(--green);font-weight:800}.types{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.type{font-size:10px;padding:3px 7px;border-radius:99px;background:#34425f;color:#fff}
+.detail{padding:18px}.detail h2{margin:0 0 6px;font-size:22px}.detail .movesbox{background:#0e1629;padding:12px;border-radius:12px;margin:13px 0;line-height:1.8;font-size:13px}.detail h3{font-size:14px;margin:18px 0 8px}.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:12px;padding:6px 9px;border-radius:8px;background:#23334e}.weak{background:#512a42;color:#ffb4cf}.resist{background:#1e493d;color:#a8f2d1}.neutral{background:#283650;color:#d4def3}.analysis{font-size:13px;color:#c4cee2;line-height:1.75}
+.typegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.typecell{padding:8px 6px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:11px;color:var(--muted)}.typecell strong{display:block;color:var(--text);font-size:12px}
+footer{max-width:1180px;margin:0 auto;padding:0 18px 35px;color:var(--muted);font-size:12px;line-height:1.7}
+a{color:var(--cyan)}button:focus,input:focus,select:focus{outline:2px solid var(--cyan);outline-offset:2px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}.detail{min-height:250px}}
+@media(max-width:480px){.stats{grid-template-columns:1fr}.pokemon{grid-template-columns:27px 42px 1fr auto;padding:10px 5px}.poke-thumb{width:40px;height:40px}.detail-art{width:112px;height:112px}.score{font-size:11px}}
+
+.team-panel{margin-top:20px}.team-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px}
+.team-slot{background:#0e1629;border:1px solid var(--line);border-radius:12px;padding:12px}
+.team-slot label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.team-slot select{width:100%;padding:10px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px}
+.team-slot img{display:block;width:90px;height:90px;object-fit:contain;margin:8px auto}
+.team-results{padding:0 16px 16px}.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
+.result{padding:12px;background:#0e1629;border:1px solid var(--line);border-radius:10px}.result b{display:block;font-size:22px;color:var(--yellow)}.result span{font-size:11px;color:var(--muted)}
+.team-notes{font-size:13px;line-height:1.75;color:#c4cee2}.coverage{display:flex;flex-wrap:wrap;gap:6px}.coverage span{padding:6px 8px;border-radius:7px;background:#23334e;font-size:12px}
+@media(max-width:650px){.team-controls{grid-template-columns:1fr}.result-grid{grid-template-columns:1fr 1fr 1fr}}
+
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">POKÉMON GO · BATTLE LEAGUE INTELLIGENCE</div>
+ <h1>聯盟戰力排行榜 <span style="color:var(--yellow)">／ PvP 圖鑑</span></h1>
+ <div class="sub">三大聯盟 Top 20、推薦招式、屬性弱點與抗性分析。每隻寶可夢提供中英文名稱與官方插畫；點選任一項目，即時查看屬性克制與戰術提示。</div>
+</header>
+<main>
+ <div class="notice">資料基準：2026-12-09 PvPoke 模擬排名。這是一般開放聯盟參考榜，不代表每一場對戰的勝率；實際表現仍受招式能量、護盾、個體值、隊伍配置及賽季平衡調整影響。帶有 Shadow 的寶可夢為暗影形態。</div>
+ <div class="tabs" id="tabs">
+  <button class="tab active" data-league="great">超級聯盟 · 1,500 CP</button>
+  <button class="tab" data-league="ultra">高級聯盟 · 2,500 CP</button>
+  <button class="tab" data-league="master">大師聯盟 · 無上限</button>
+ </div>
+ <div class="stats">
+  <div class="stat"><b id="leagueName">Great League</b><span>目前查看聯盟</span></div>
+  <div class="stat"><b>Top 20</b><span>依 PvPoke 綜合評分排序</span></div>
+  <div class="stat"><b id="visibleCount">20</b><span>目前符合篩選的寶可夢</span></div>
+ </div>
+ <div class="toolbar">
+  <input id="search" type="search" placeholder="搜尋寶可夢名稱或招式…">
+  <select id="typeFilter"><option value="">全部屬性</option></select>
+  <select id="sort"><option value="rank">依排名</option><option value="score">依分數高至低</option><option value="name">依名稱 A–Z</option></select>
+ </div>
+ <div class="layout">
+  <section class="panel">
+   <div class="panel-head"><h2>🏆 聯盟前 20 名</h2><span class="muted" id="listCaption">Great League</span></div>
+   <div class="list" id="pokemonList"></div>
+  </section>
+  <aside class="panel">
+   <div class="panel-head"><h2>🔎 寶可夢分析</h2><span class="muted">點選左側項目</span></div>
+   <div class="detail" id="detail"><div class="muted">請從排行榜選擇一隻寶可夢，查看推薦招式、屬性克制、抗性及戰術分析。</div></div>
+  </aside>
+ </div>
+
+<section class="panel team-panel">
+ <div class="panel-head"><h2>🧩 三人組隊模擬器</h2><span class="muted">依目前聯盟資料試算</span></div>
+ <div class="team-controls" id="teamControls"></div>
+ <div class="team-results" id="teamResults"><div class="muted">選擇三隻寶可夢，開始分析隊伍。</div></div>
+</section>
+</main>
+<footer>
+ <b>排名與資料來源</b><br>
+ 排名、招式與聯盟規則參考 PvPoke 專案於 2026-12-09 的模擬資料，經 TrainerThreads 彙整；寶可夢圖片使用 PokéAPI 的形態資料及官方插畫資源：<a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener">PokeAPI Sprites</a>。排行榜參考：<a href="https://trainerthreads.com/pvp-rankings/" target="_blank" rel="noopener">TrainerThreads PvP Rankings</a>。<br>
+ 招式中文對照參考 PvPokeTW 與 Pokémon GO 招式資料庫。隊伍模擬為前端啟發式估算，不等同完整對戰模擬。<br>本頁為玩家自製資訊工具，與 Niantic、Pokémon GO 或寶可夢官方無隸屬關係。屬性克制依一般寶可夢屬性倍率計算，未將招式額外效果、天氣、護盾及個別對戰情境納入。
+</footer>
+<script>
+const data={
+great:[
+["Melmetal","Steel","Thunder Shock","Double Iron Bash","Dynamic Punch",94.1],
+["Mimikyu (Busted)","Ghost,Fairy","Shadow Claw","Shadow Sneak","Play Rough",93.5],
+["Cramorant (Gorging)","Flying,Water","Peck","Surf","Fly",92.6],
+["Shadow Quagsire","Water,Ground","Mud Shot","Aqua Tail","Stone Edge",92.5],
+["Quagsire","Water,Ground","Mud Shot","Aqua Tail","Stone Edge",92.4],
+["Shadow Ninetales","Fire","Ember","Weather Ball (Fire)","Energy Ball",92.3],
+["Clefable","Fairy","Fairy Wind","Mystical Fire","Moonblast",92.2],
+["Altaria","Dragon,Flying","Dragon Breath","Moonblast","Flamethrower",91.9],
+["Lopunny","Normal","Low Kick","Triple Axel","Thunder Punch",91.9],
+["Florges","Fairy","Fairy Wind","Chilling Water","Moonblast",91.8],
+["Galarian Corsola","Ghost","Astonish","Night Shade","Power Gem",91.7],
+["Clodsire","Poison,Ground","Poison Sting","Earthquake","Stone Edge",91.6],
+["Corviknight","Flying,Steel","Sand Attack","Air Cutter","Iron Head",91.5],
+["Vigoroth","Normal","Scratch","Brick Break","Rock Slide",91.5],
+["Shadow Hydreigon","Dark,Dragon","Dragon Breath","Brutal Swing","Fly",91.4],
+["Shadow Corviknight","Flying,Steel","Sand Attack","Air Cutter","Iron Head",91.3],
+["Shadow Vigoroth","Normal","Scratch","Brick Break","Rock Slide",91.3],
+["Marowak","Ground","Mud Slap","Bone Club","Rock Slide",91.2],
+["Shadow Marowak","Ground","Mud Slap","Bone Club","Rock Slide",91.1],
+["Tinkaton","Fairy,Steel","Fairy Wind","Gigaton Hammer","Bulldoze",91.1]],
+ultra:[
+["Tinkaton","Fairy,Steel","Fairy Wind","Gigaton Hammer","Bulldoze",94.9],
+["Corviknight","Flying,Steel","Sand Attack","Air Cutter","Iron Head",93.7],
+["Clefable","Fairy","Fairy Wind","Mystical Fire","Moonblast",93.4],
+["Zygarde (Complete Forme)","Dragon,Ground","Dragon Tail","Crunch","Bulldoze",93.2],
+["Shadow Corviknight","Flying,Steel","Sand Attack","Air Cutter","Payback",93.0],
+["Florges","Fairy","Fairy Wind","Chilling Water","Moonblast",92.7],
+["Virizion","Grass,Fighting","Double Kick","Leaf Blade","Sacred Sword",92.3],
+["Shadow Feraligatr","Water","Shadow Claw","Hydro Cannon","Ice Beam",92.2],
+["Mimikyu (Busted)","Ghost,Fairy","Shadow Claw","Shadow Sneak","Play Rough",92.2],
+["Alolan Muk","Poison,Dark","Poison Jab","Brutal Swing","Ice Punch",92.2],
+["Feraligatr","Water","Shadow Claw","Hydro Cannon","Ice Beam",92.1],
+["Giratina (Altered)","Ghost,Dragon","Shadow Claw","Dragon Claw","Shadow Force",91.9],
+["Empoleon","Water,Steel","Metal Sound","Hydro Cannon","Drill Peck",91.8],
+["Seismitoad","Water,Ground","Mud Shot","Earth Power","Icy Wind",91.7],
+["Shadow Empoleon","Water,Steel","Metal Sound","Hydro Cannon","Drill Peck",91.6],
+["Guzzlord","Dark,Dragon","Dragon Tail","Brutal Swing","Sludge Bomb",91.6],
+["Galarian Moltres","Dark,Flying","Sucker Punch","Fly","Brave Bird",91.6],
+["Shadow Snorlax","Normal","Psywave","Body Slam","Earthquake",91.6],
+["Skeledirge","Fire,Ghost","Incinerate","Torch Song","Shadow Ball",91.4],
+["Jellicent","Water,Ghost","Hex","Surf","Shadow Ball",91.2]],
+master:[
+["Palkia (Origin)","Water,Dragon","Dragon Breath","Aqua Tail","Spacial Rend",98.3],
+["Zacian (Crowned Sword)","Fairy,Steel","Metal Claw","Close Combat","Behemoth Blade",97.1],
+["Kyurem (White)","Dragon,Ice","Dragon Breath","Fusion Flare","Ice Burn",93.9],
+["Metagross","Steel,Psychic","Shadow Claw","Meteor Mash","Earthquake",93.9],
+["Kyogre","Water","Waterfall","Avalanche","Origin Pulse",93.8],
+["Zygarde (Complete Forme)","Dragon,Ground","Dragon Tail","Crunch","Bulldoze",93.3],
+["Dialga (Origin)","Steel,Dragon","Dragon Breath","Roar of Time","Iron Head",93.2],
+["Reshiram","Dragon,Fire","Dragon Breath","Fusion Flare","Draco Meteor",93.0],
+["Shadow Reshiram","Dragon,Fire","Dragon Breath","Fusion Flare","Draco Meteor",92.2],
+["Kyurem (Black)","Dragon,Ice","Dragon Tail","Freeze Shock","Fusion Bolt",92.0],
+["Lugia","Psychic,Flying","Dragon Tail","Aeroblast","Earth Power",92.0],
+["Lunala","Psychic,Ghost","Shadow Claw","Shadow Ball","Moonblast",92.0],
+["Ursaluna","Ground,Normal","Scratch","Ice Punch","High Horsepower",92.0],
+["Necrozma (Dawn Wings)","Psychic,Ghost","Shadow Claw","Dark Pulse","Moongeist Beam",91.9],
+["Xerneas","Fairy","Geomancy","Close Combat","Moonblast",91.6],
+["Shadow Ursaluna","Ground,Normal","Scratch","Ice Punch","High Horsepower",91.5],
+["Zamazenta (Crowned Shield)","Fighting,Steel","Ice Fang","Close Combat","Behemoth Bash",91.3],
+["Eternatus","Poison,Dragon","Dragon Tail","Dynamax Cannon","Flamethrower",91.2],
+["Shadow Lugia","Psychic,Flying","Dragon Tail","Aeroblast","Earth Power",89.7],
+["Ho-Oh","Fire,Flying","Incinerate","Brave Bird","Sacred Fire",89.6]]
+};
+const zh={Normal:"一般",Fire:"火",Water:"水",Electric:"電",Grass:"草",Ice:"冰",Fighting:"格鬥",Poison:"毒",Ground:"地面",Flying:"飛行",Psychic:"超能力",Bug:"蟲",Rock:"岩石",Ghost:"幽靈",Dragon:"龍",Dark:"惡",Steel:"鋼",Fairy:"妖精"};
+const types=Object.keys(zh);
+const chart={
+Normal:{Rock:.5,Ghost:0,Steel:.5},Fire:{Fire:.5,Water:.5,Grass:2,Ice:2,Bug:2,Rock:.5,Dragon:.5,Steel:2},
+Water:{Fire:2,Water:.5,Grass:.5,Ground:2,Rock:2,Dragon:.5},Electric:{Water:2,Electric:.5,Grass:.5,Ground:0,Flying:2,Dragon:.5},
+Grass:{Fire:.5,Water:2,Grass:.5,Poison:.5,Ground:2,Flying:.5,Bug:.5,Rock:2,Dragon:.5,Steel:.5},
+Ice:{Fire:.5,Water:.5,Grass:2,Ice:.5,Ground:2,Flying:2,Dragon:2,Steel:.5},
+Fighting:{Normal:2,Ice:2,Poison:.5,Flying:.5,Psychic:.5,Bug:.5,Rock:2,Ghost:0,Dark:2,Steel:2,Fairy:.5},
+Poison:{Grass:2,Poison:.5,Ground:.5,Rock:.5,Ghost:.5,Steel:0,Fairy:2},
+Ground:{Fire:2,Electric:2,Grass:.5,Poison:2,Flying:0,Bug:.5,Rock:2,Steel:2},
+Flying:{Electric:.5,Grass:2,Fighting:2,Bug:2,Rock:.5,Steel:.5},
+Psychic:{Fighting:2,Poison:2,Psychic:.5,Dark:0,Steel:.5},
+Bug:{Fire:.5,Grass:2,Fighting:.5,Poison:.5,Flying:.5,Psychic:2,Ghost:.5,Dark:2,Steel:.5,Fairy:.5},
+Rock:{Fire:2,Ice:2,Fighting:.5,Ground:.5,Flying:2,Bug:2,Steel:.5},
+Ghost:{Normal:0,Psychic:2,Ghost:2,Dark:.5},
+Dragon:{Dragon:2,Steel:.5,Fairy:0},
+Dark:{Fighting:.5,Psychic:2,Ghost:2,Dark:.5,Fairy:.5},
+Steel:{Fire:.5,Water:.5,Electric:.5,Ice:2,Rock:2,Steel:.5,Fairy:2},
+Fairy:{Fire:.5,Fighting:2,Poison:.5,Dragon:2,Dark:2,Steel:.5}
+};
+
+// 繁體中文名稱與全國圖鑑編號；圖片採 PokeAPI sprites 官方插畫資料庫。
+const pokemonInfo={
+"Melmetal":["美錄梅塔",809],"Mimikyu (Busted)":["謎擬Q",778],"Cramorant (Gorging)":["古月鳥",845],
+"Shadow Quagsire":["沼王（暗影）",195],"Quagsire":["沼王",195],"Shadow Ninetales":["九尾（暗影）",38],
+"Clefable":["皮可西",36],"Altaria":["七夕青鳥",334],"Lopunny":["長耳兔",428],"Florges":["花潔夫人",671],
+"Galarian Corsola":["伽勒爾樣子的太陽珊瑚",222],"Clodsire":["土王",980],"Corviknight":["鋼鎧鴉",823],
+"Vigoroth":["過動猿",288],"Shadow Hydreigon":["三首惡龍（暗影）",635],"Shadow Corviknight":["鋼鎧鴉（暗影）",823],
+"Shadow Vigoroth":["過動猿（暗影）",288],"Marowak":["嘎啦嘎啦",105],"Shadow Marowak":["嘎啦嘎啦（暗影）",105],
+"Tinkaton":["巨鍛匠",959],"Shadow Corviknight":["鋼鎧鴉（暗影）",823],"Zygarde (Complete Forme)":["基格爾德（完全體）",718],
+"Virizion":["畢力吉翁",640],"Shadow Feraligatr":["大力鱷（暗影）",160],"Mimikyu (Busted)":["謎擬Q",778],
+"Alolan Muk":["阿羅拉樣子的臭臭泥",89],"Feraligatr":["大力鱷",160],"Giratina (Altered)":["騎拉帝納（別種形態）",487],
+"Empoleon":["帝王拿波",395],"Seismitoad":["蟾蜍王",537],"Shadow Empoleon":["帝王拿波（暗影）",395],
+"Guzzlord":["惡食大王",799],"Galarian Moltres":["伽勒爾樣子的火焰鳥",146],"Shadow Snorlax":["卡比獸（暗影）",143],
+"Skeledirge":["骨紋巨聲鱷",911],"Jellicent":["胖嘟嘟",593],"Palkia (Origin)":["帕路奇亞（起源形態）",484],
+"Zacian (Crowned Sword)":["蒼響（劍之王）",888],"Kyurem (White)":["酋雷姆（焰白酋雷姆）",646],
+"Metagross":["巨金怪",376],"Kyogre":["蓋歐卡",382],"Dialga (Origin)":["帝牙盧卡（起源形態）",483],
+"Reshiram":["萊希拉姆",643],"Shadow Reshiram":["萊希拉姆（暗影）",643],"Kyurem (Black)":["酋雷姆（闇黑酋雷姆）",646],
+"Lugia":["洛奇亞",249],"Lunala":["露奈雅拉",792],"Ursaluna":["月月熊",901],
+"Necrozma (Dawn Wings)":["奈克洛茲瑪（拂曉之翼）",800],"Xerneas":["哲爾尼亞斯",716],
+"Shadow Ursaluna":["月月熊（暗影）",901],"Zamazenta (Crowned Shield)":["藏瑪然特（盾之王）",889],
+"Eternatus":["無極汰那",890],"Shadow Lugia":["洛奇亞（暗影）",249],"Ho-Oh":["鳳王",250]
+};
+const dexFallback={
+"Melmetal":809,"Mimikyu (Busted)":778,"Cramorant (Gorging)":845,"Shadow Quagsire":195,"Quagsire":195,
+"Shadow Ninetales":38,"Clefable":36,"Altaria":334,"Lopunny":428,"Florges":671,"Galarian Corsola":222,
+"Clodsire":980,"Corviknight":823,"Vigoroth":288,"Shadow Hydreigon":635,"Shadow Corviknight":823,
+"Shadow Vigoroth":288,"Marowak":105,"Shadow Marowak":105,"Tinkaton":959,"Zygarde (Complete Forme)":718,
+"Virizion":640,"Shadow Feraligatr":160,"Alolan Muk":89,"Feraligatr":160,"Giratina (Altered)":487,
+"Empoleon":395,"Seismitoad":537,"Shadow Empoleon":395,"Guzzlord":799,"Galarian Moltres":146,
+"Shadow Snorlax":143,"Skeledirge":911,"Jellicent":593,"Palkia (Origin)":484,"Zacian (Crowned Sword)":888,
+"Kyurem (White)":646,"Metagross":376,"Kyogre":382,"Dialga (Origin)":483,"Reshiram":643,
+"Shadow Reshiram":643,"Kyurem (Black)":646,"Lugia":249,"Lunala":792,"Ursaluna":901,
+"Necrozma (Dawn Wings)":800,"Xerneas":716,"Shadow Ursaluna":901,"Zamazenta (Crowned Shield)":889,
+"Eternatus":890,"Shadow Lugia":249,"Ho-Oh":250
+};
+
+// 常見 PvP 招式繁中對照（依繁中 PvPoke／招式資料庫用語整理）
+const moveZh={
+"Thunder Shock":"電擊","Double Iron Bash":"雙倍鐵拳","Dynamic Punch":"爆裂拳",
+"Shadow Claw":"暗影爪","Shadow Sneak":"影子偷襲","Play Rough":"嬉鬧",
+"Peck":"啄","Surf":"衝浪","Fly":"飛翔","Mud Shot":"泥巴射擊","Aqua Tail":"水流尾","Stone Edge":"尖石攻擊",
+"Ember":"火花","Weather Ball (Fire)":"氣象球（火）","Energy Ball":"能量球",
+"Fairy Wind":"妖精之風","Mystical Fire":"魔法火焰","Moonblast":"月亮之力",
+"Dragon Breath":"龍息","Flamethrower":"噴射火焰","Low Kick":"踢倒","Triple Axel":"三旋擊",
+"Chilling Water":"冷水","Astonish":"驚嚇","Night Shade":"黑夜魔影","Power Gem":"力量寶石",
+"Poison Sting":"毒針","Earthquake":"地震","Sand Attack":"潑沙","Air Cutter":"空氣利刃",
+"Iron Head":"鐵頭","Scratch":"抓","Brick Break":"劈瓦","Rock Slide":"岩崩",
+"Brutal Swing":"狂舞揮打","Mud Slap":"擲泥","Bone Club":"骨棒",
+"Gigaton Hammer":"巨力錘","Bulldoze":"重踏","Dragon Tail":"龍尾","Crunch":"咬碎",
+"Double Kick":"二連踢","Leaf Blade":"葉刃","Sacred Sword":"聖劍","Hydro Cannon":"加農水炮",
+"Ice Beam":"冰凍光束","Poison Jab":"毒擊","Ice Punch":"冰凍拳","Dragon Claw":"龍爪",
+"Metal Sound":"金屬音","Drill Peck":"啄鑽","Earth Power":"大地之力","Icy Wind":"冰凍之風",
+"Sludge Bomb":"污泥炸彈","Sucker Punch":"突襲","Body Slam":"泰山壓頂",
+"Incinerate":"燒盡","Torch Song":"閃焰高歌","Shadow Ball":"暗影球","Hex":"禍不單行",
+"Metal Claw":"金屬爪","Close Combat":"近身戰","Behemoth Blade":"巨獸斬",
+"Fusion Flare":"交錯火焰","Ice Burn":"冰凍伏特","Meteor Mash":"彗星拳",
+"Avalanche":"雪崩","Origin Pulse":"根源波動","Roar of Time":"時光咆哮",
+"Draco Meteor":"流星群","Freeze Shock":"冰凍世界","Fusion Bolt":"交錯閃電",
+"Aeroblast":"氣旋攻擊","High Horsepower":"十萬馬力","Dark Pulse":"惡之波動",
+"Moongeist Beam":"暗影之光","Geomancy":"大地掌控","Behemoth Bash":"巨獸彈",
+"Dynamax Cannon":"極巨炮","Brave Bird":"勇鳥猛攻","Sacred Fire":"神聖之火",
+"Payback":"以牙還牙"
+};
+function moveLabel(en){return `${moveZh[en]||en} / ${en}`}
+
+function monName(en){return pokemonInfo[en]?.[0]||en}
+function monImage(en){
+ const id=dexFallback[en]||pokemonInfo[en]?.[1]||1;
+ return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+}
+// 依 PokeAPI 的形態名稱取得對應形態插畫，避免特殊形態錯配成其他寶可夢。
+const formSlug={
+ "Mimikyu (Busted)":"mimikyu-busted", "Cramorant (Gorging)":"cramorant-gorging",
+ "Galarian Corsola":"corsola-galar", "Alolan Muk":"muk-alola",
+ "Giratina (Altered)":"giratina-altered", "Zygarde (Complete Forme)":"zygarde-complete",
+ "Palkia (Origin)":"palkia-origin", "Zacian (Crowned Sword)":"zacian-crowned-sword",
+ "Kyurem (White)":"kyurem-white", "Kyurem (Black)":"kyurem-black",
+ "Dialga (Origin)":"dialga-origin", "Galarian Moltres":"moltres-galar",
+ "Necrozma (Dawn Wings)":"necrozma-dawn-wings", "Zamazenta (Crowned Shield)":"zamazenta-crowned-shield"
+};
+const artworkCache={};
+function imageSlug(en){return formSlug[en] || en.replace(/^Shadow /,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+function setMonImage(img,en){
+ img.dataset.mon=en;
+ img.src=monImage(en);
+ const slug=imageSlug(en);
+ if(!artworkCache[slug]) artworkCache[slug]=fetch(`https://pokeapi.co/api/v2/pokemon/${slug}/`)
+   .then(r=>r.ok?r.json():null)
+   .then(j=>j?.sprites?.other?.['official-artwork']?.front_default || j?.sprites?.other?.home?.front_default || j?.sprites?.front_default || null)
+   .catch(()=>null);
+ artworkCache[slug].then(url=>{if(url && img.isConnected && img.dataset.mon===en) img.src=url;});
+ img.onerror=()=>{img.onerror=null;if(img.dataset.mon===en) img.src=`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${dexFallback[en]||1}.png`;};
+}
+
+let league="great",selected=0;
+const $=id=>document.getElementById(id);
+function mult(att,def){return chart[att]?.[def]??1}
+function defensive(typesArr){return types.map(t=>({type:t,m:typesArr.reduce((v,d)=>v*mult(d,t),1)}))}
+function label(t){return zh[t]||t}
+function typeTags(ts){return ts.map(t=>`<span class="type">${label(t)}</span>`).join("")}
+function render(){
+ const q=$("search").value.trim().toLowerCase(),tf=$("typeFilter").value,sort=$("sort").value;
+ let rows=data[league].map((p,i)=>({p,i})).filter(({p})=>(p[0].toLowerCase().includes(q)||p.slice(2,5).join(" ").toLowerCase().includes(q))&&(!tf||p[1].split(",").includes(tf)));
+ if(sort==="score")rows.sort((a,b)=>b.p[5]-a.p[5]);if(sort==="name")rows.sort((a,b)=>a.p[0].localeCompare(b.p[0]));
+ $("visibleCount").textContent=rows.length;
+ $("pokemonList").innerHTML=rows.map(({p,i})=>`<div class="pokemon ${i===selected?"selected":""}" data-i="${i}"><div class="rank">#${i+1}</div><img class="poke-thumb" src="${monImage(p[0])}" alt="${monName(p[0])}" data-mon="${p[0]}" loading="lazy"><div><div class="name">${monName(p[0])} <span class="muted">／ ${p[0]}</span></div><div class="types">${typeTags(p[1].split(","))}</div><div class="moves">⚡ ${moveLabel(p[2])}　｜　💥 ${moveLabel(p[3])}、${moveLabel(p[4])}</div></div><div class="score">${p[5].toFixed(1)}</div></div>`).join("")||'<p class="muted" style="padding:16px">找不到符合條件的寶可夢。</p>';
+ document.querySelectorAll(".poke-thumb").forEach(img=>setMonImage(img,img.dataset.mon));
+ document.querySelectorAll(".pokemon").forEach(el=>el.addEventListener("click",()=>{selected=+el.dataset.i;render();detail()}));
+ detail();
+}
+function detail(){
+ const p=data[league][selected];if(!p)return;
+ const ts=p[1].split(","),def=defensive(ts);
+ const weak=def.filter(x=>x.m>1).sort((a,b)=>b.m-a.m),res=def.filter(x=>x.m<1).sort((a,b)=>a.m-b.m),neutral=def.filter(x=>x.m===1);
+ const multText=m=>m===0?"無效":m===.25?"¼×":m===.5?"½×":m===2?"2×":m===4?"4×":"1×";
+ const counter=weak.slice(0,5).map(x=>label(x.type)+" "+multText(x.m)).join("、")||"沒有明顯屬性弱點";
+ let pros=`可針對 ${weak.map(x=>label(x.type)).slice(0,4).join("、")||"多種屬性"} 對手施壓；搭配第二招式可增加對局彈性。`;
+ let cons=`需留意 ${weak.map(x=>label(x.type)).join("、")||"對手的高傷害招式"} 攻擊；避免在不利對位中硬吃蓄力招式。`;
+ if(league==="master")pros+=" 大師聯盟需特別留意寶可夢等級、XL 糖果與隊伍整體覆蓋。";
+ else pros+=" CP 上限聯盟可優先檢查 PvP 個體值（通常偏低攻擊、高防禦與高 HP），不要只看 IV 100%。";
+ $("detail").innerHTML=`<img class="detail-art" src="${monImage(p[0])}" alt="${monName(p[0])} 官方插畫" id="detailArtwork"><h2>${monName(p[0])}</h2><div class="muted" style="margin:3px 0 8px">${p[0]} · 全國圖鑑 #${pokemonInfo[p[0]]?.[1]||dexFallback[p[0]]}</div><div class="types">${typeTags(ts)}</div>
+ <div class="movesbox"><b>推薦招式配置</b><br>⚡ 一般招式：${moveLabel(p[2])}<br>💥 特殊招式 1：${moveLabel(p[3])}<br>💥 特殊招式 2：${moveLabel(p[4])}<br><span class="muted">PvPoke 綜合分數：${p[5].toFixed(1)} / 100</span></div>
+ <h3>屬性弱點（受到傷害）</h3><div class="chips">${weak.map(x=>`<span class="chip weak">${label(x.type)} ${multText(x.m)}</span>`).join("")||'<span class="chip">無</span>'}</div>
+ <h3>屬性抗性／免疫</h3><div class="chips">${res.map(x=>`<span class="chip resist">${label(x.type)} ${multText(x.m)}</span>`).join("")||'<span class="chip">無特殊抗性</span>'}</div>
+ <h3>一般傷害屬性</h3><div class="chips">${neutral.map(x=>`<span class="chip neutral">${label(x.type)} 1×</span>`).join("")}</div>
+ <h3>優勢分析</h3><p class="analysis">${pros}</p><h3>劣勢與對策</h3><p class="analysis">${cons}</p>
+ <h3>屬性倍率說明</h3><div class="typegrid"><div class="typecell"><strong>4× / 2×</strong>弱點傷害</div><div class="typecell"><strong>½× / ¼×</strong>抗性傷害</div><div class="typecell"><strong>0×</strong>免疫（GO 中通常轉為高抗性）</div></div>`;
+ const artwork=document.getElementById("detailArtwork"); if(artwork) setMonImage(artwork,p[0]);
+}
+function setLeague(l){
+ league=l;selected=0;
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.league===l));
+ const names={great:"Great League",ultra:"Ultra League",master:"Master League"};
+ $("leagueName").textContent=names[l];$("listCaption").textContent=names[l];
+ $("search").value="";$("typeFilter").value="";render();teamBuildUI();
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-league]");if(b)setLeague(b.dataset.league)});
+["search","typeFilter","sort"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",render));
+types.forEach(t=>{const o=document.createElement("option");o.value=t;o.textContent=label(t);$("typeFilter").appendChild(o)});
+
+function teamBuildUI(){
+ const wrap=$("teamControls");
+ wrap.innerHTML=[0,1,2].map((n)=>`<div class="team-slot"><label>隊員 ${n+1}</label><select id="team${n}"></select><img id="teamImg${n}" alt="隊員圖片"><div class="muted" id="teamTypes${n}" style="text-align:center"></div></div>`).join("");
+ [0,1,2].forEach(n=>{
+  const sel=$("team"+n);
+  sel.innerHTML=data[league].map((p,i)=>`<option value="${i}">${monName(p[0])} / ${p[0]}</option>`).join("");
+  sel.addEventListener("change",()=>{updateTeamSlot(n);analyzeTeam()});
+  updateTeamSlot(n);
+ });
+ analyzeTeam();
+}
+function updateTeamSlot(n){
+ const p=data[league][+$("team"+n).value];
+ setMonImage($("teamImg"+n),p[0]);$("teamTypes"+n).textContent=p[1].split(",").map(label).join(" / ");
+}
+function analyzeTeam(){
+ if(!$("team0"))return;
+ const picks=[0,1,2].map(n=>data[league][+$("team"+n).value]);
+ const weaknesses=types.map(t=>({t,count:picks.filter(p=>defensive(p[1].split(",")).find(x=>x.type===t).m>1).length,
+ severe:picks.filter(p=>defensive(p[1].split(",")).find(x=>x.type===t).m>=2).length}));
+ const shared=weaknesses.filter(x=>x.count>=2).sort((a,b)=>b.count-a.count);
+ const critical=weaknesses.filter(x=>x.count===3);
+ const coverageSet=new Set();
+ picks.forEach(p=>[p[3],p[4]].forEach(m=>{
+  const mt=moveType[m];if(mt)coverageSet.add(mt);
+ }));
+ const coverage=[...coverageSet];
+ const avg=picks.reduce((v,p)=>v+p[5],0)/3;
+ const distinct=new Set(picks.flatMap(p=>p[1].split(","))).size;
+ const sharedPenalty=shared.reduce((v,x)=>v+(x.count===3?7:3),0);
+ const coverageBonus=Math.min(12,coverage.length*2);
+ const teamScore=Math.max(0,Math.min(100,avg+coverageBonus-sharedPenalty));
+ const weaknessText=critical.length?critical.map(x=>label(x.t)).join("、")+"（三隻都弱）":shared.length?shared.map(x=>label(x.t)+`（${x.count} 隻弱）`).join("、"):"沒有兩隻以上共同弱點";
+ const verdict=teamScore>=88?"整體配置佳，仍建議用實戰確認對位。":teamScore>=78?"隊伍具備一定平衡性，可再補強共同弱點。":"隊伍存在較明顯的屬性或覆蓋缺口，建議更換其中一位。";
+ $("teamResults").innerHTML=`<div class="result-grid">
+ <div class="result"><b>${teamScore.toFixed(1)}</b><span>隊伍估算分數 / 100</span></div>
+ <div class="result"><b>${coverage.length}</b><span>特殊招式屬性覆蓋</span></div>
+ <div class="result"><b>${shared.length}</b><span>共同弱點屬性數</span></div>
+ </div>
+ <h3>共同弱點分析</h3><div class="team-notes">${weaknessText}</div>
+ <h3>特殊招式屬性覆蓋</h3><div class="coverage">${coverage.map(t=>`<span>${label(t)}屬性</span>`).join("")||"<span>尚無招式屬性資料</span>"}</div>
+ <h3>隊伍戰力評估</h3><p class="team-notes">${verdict}<br>三隻排名分數平均 ${avg.toFixed(1)}；屬性種類 ${distinct} 種。估算分數以排行榜分數、共同弱點懲罰及招式屬性多樣性組成，並非 PvPoke 真實對戰勝率或完整模擬結果。</p>
+ <h3>隊伍建議</h3><p class="team-notes">${critical.length?"優先處理三隻共同弱點："+critical.map(x=>label(x.t)).join("、")+"。":shared.length?"建議讓第三隻能反制："+shared.map(x=>label(x.t)).join("、")+"，避免連續被同屬性壓制。":"目前沒有兩隻以上共同弱點，可進一步檢查實際熱門對手。"} 可嘗試調整隊員順序，讓較能承受熱門屬性攻擊的寶可夢擔任安全換入位。</p>`;
+}
+const moveType={
+"Thunder Shock":"Electric","Double Iron Bash":"Steel","Dynamic Punch":"Fighting","Shadow Claw":"Ghost","Shadow Sneak":"Ghost","Play Rough":"Fairy","Peck":"Flying","Surf":"Water","Fly":"Flying","Mud Shot":"Ground","Aqua Tail":"Water","Stone Edge":"Rock","Ember":"Fire","Weather Ball (Fire)":"Fire","Energy Ball":"Grass","Fairy Wind":"Fairy","Mystical Fire":"Fire","Moonblast":"Fairy","Dragon Breath":"Dragon","Flamethrower":"Fire","Low Kick":"Fighting","Triple Axel":"Ice","Chilling Water":"Water","Astonish":"Ghost","Night Shade":"Ghost","Power Gem":"Rock","Poison Sting":"Poison","Earthquake":"Ground","Sand Attack":"Ground","Air Cutter":"Flying","Iron Head":"Steel","Scratch":"Normal","Brick Break":"Fighting","Rock Slide":"Rock","Brutal Swing":"Dark","Mud Slap":"Ground","Bone Club":"Ground","Gigaton Hammer":"Steel","Bulldoze":"Ground","Dragon Tail":"Dragon","Crunch":"Dark","Double Kick":"Fighting","Leaf Blade":"Grass","Sacred Sword":"Fighting","Hydro Cannon":"Water","Ice Beam":"Ice","Poison Jab":"Poison","Ice Punch":"Ice","Dragon Claw":"Dragon","Metal Sound":"Steel","Drill Peck":"Flying","Earth Power":"Ground","Icy Wind":"Ice","Sludge Bomb":"Poison","Sucker Punch":"Dark","Body Slam":"Normal","Incinerate":"Fire","Torch Song":"Fire","Shadow Ball":"Ghost","Hex":"Ghost","Metal Claw":"Steel","Close Combat":"Fighting","Behemoth Blade":"Steel","Fusion Flare":"Fire","Ice Burn":"Ice","Meteor Mash":"Steel","Avalanche":"Ice","Origin Pulse":"Water","Roar of Time":"Dragon","Draco Meteor":"Dragon","Freeze Shock":"Ice","Fusion Bolt":"Electric","Aeroblast":"Flying","High Horsepower":"Ground","Dark Pulse":"Dark","Moongeist Beam":"Ghost","Geomancy":"Fairy","Behemoth Bash":"Steel","Dynamax Cannon":"Dragon","Brave Bird":"Flying","Sacred Fire":"Fire","Payback":"Dark"
+};
+
+render();teamBuildUI();
+</script>
+</body>
+</html>
